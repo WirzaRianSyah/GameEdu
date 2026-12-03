@@ -5,6 +5,7 @@ import Dashboard from './pages/guru/Dashboard'
 import BankSoal from './pages/guru/BankSoal'
 import TambahSoal from './pages/guru/TambahSoal'
 import BuatSesi from './pages/guru/BuatSesi'
+import KelasSiswa from './pages/guru/Kelas & siswa'
 import Placeholder from './pages/guru/Placeholder'
 import { soalAwal } from './data/dummy'
 
@@ -27,7 +28,7 @@ export default function App() {
           <Route path="soal" element={<BankSoal soal={soal} onHapus={hapusSoal} />} />
           <Route path="soal/tambah" element={<TambahSoal onSimpan={tambahSoal} />} />
           <Route path="sesi" element={<BuatSesi sesi={sesi} onBuat={buatSesi} />} />
-          <Route path="kelas" element={<Placeholder judul="Kelas & siswa" />} />
+          <Route path="kelas" element={<KelasSiswa />} />
           <Route path="laporan" element={<Placeholder judul="Laporan" />} />
           <Route path="pengaturan" element={<Placeholder judul="Pengaturan" />} />
         </Route>
