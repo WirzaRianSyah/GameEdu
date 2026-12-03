@@ -1,5 +1,7 @@
+
 import { useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+
 import GuruLayout from './layouts/GuruLayout'
 import Dashboard from './pages/guru/Dashboard'
 import BankSoal from './pages/guru/BankSoal'
@@ -8,20 +10,43 @@ import SesiGame from './pages/guru/SesiGame.jsx'
 import BuatSesi from './pages/guru/BuatSesi'
 import KelasSiswa from './pages/guru/Kelas & siswa'
 import Placeholder from './pages/guru/Placeholder'
+
 import { soalAwal, sesiAwal } from './data/dummy'
 
 export default function App() {
-  // Data disimpan di state dulu (belum ada backend/database)
+  // Data bank soal
   const [soal, setSoal] = useState(soalAwal)
+
+  // Data sesi game
   const [sesi, setSesi] = useState(sesiAwal)
 
-  const tambahSoal = (baru) => setSoal((lama) => [{ ...baru, id: Date.now() }, ...lama])
-  const hapusSoal = (id) => setSoal((lama) => lama.filter((s) => s.id !== id))
+  // Fungsi bank soal
+  const tambahSoal = (baru) =>
+    setSoal((lama) => [
+      { ...baru, id: Date.now() },
+      ...lama,
+    ])
 
-  const buatSesi = (baru) => setSesi((lama) => [{ ...baru, id: Date.now() }, ...lama])
+  const hapusSoal = (id) =>
+    setSoal((lama) => lama.filter((s) => s.id !== id))
+
+  // Fungsi sesi game
+  const buatSesi = (baru) =>
+    setSesi((lama) => [
+      { ...baru, id: Date.now() },
+      ...lama,
+    ])
+
   const ubahSesi = (id, data) =>
-    setSesi((lama) => lama.map((s) => (s.id === id ? { ...s, ...data } : s)))
-  const hapusSesi = (id) => setSesi((lama) => lama.filter((s) => s.id !== id))
+    setSesi((lama) =>
+      lama.map((s) =>
+        s.id === id ? { ...s, ...data } : s
+      )
+    )
+
+  const hapusSesi = (id) =>
+    setSesi((lama) => lama.filter((s) => s.id !== id))
+
   const duplikatSesi = (asli) =>
     setSesi((lama) => [
       {
@@ -34,24 +59,43 @@ export default function App() {
       },
       ...lama,
     ])
+
   const ubahStatusSesi = (id, status) =>
-    setSesi((lama) => lama.map((s) => (s.id === id ? { ...s, status } : s)))
+    setSesi((lama) =>
+      lama.map((s) =>
+        s.id === id ? { ...s, status } : s
+      )
+    )
 
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Navigate to="/guru/dashboard" replace />} />
+
+        <Route
+          path="/"
+          element={<Navigate to="/guru/dashboard" replace />}
+        />
 
         <Route path="/guru" element={<GuruLayout />}>
-          <Route path="dashboard" element={<Dashboard soal={soal} sesi={sesi} />} />
-          <Route path="soal" element={<BankSoal soal={soal} onHapus={hapusSoal} />} />
-          <Route path="soal/tambah" element={<TambahSoal onSimpan={tambahSoal} />} />
-<<<<<<< HEAD
-          <Route path="sesi" element={<BuatSesi sesi={sesi} onBuat={buatSesi} />} />
-          <Route path="kelas" element={<KelasSiswa />} />
-=======
 
-          {/* Daftar sesi (tampilan screenshot) */}
+          {/* Dashboard */}
+          <Route
+            path="dashboard"
+            element={<Dashboard soal={soal} sesi={sesi} />}
+          />
+
+          {/* Bank Soal */}
+          <Route
+            path="soal"
+            element={<BankSoal soal={soal} onHapus={hapusSoal} />}
+          />
+
+          <Route
+            path="soal/tambah"
+            element={<TambahSoal onSimpan={tambahSoal} />}
+          />
+
+          {/* Daftar Sesi Game */}
           <Route
             path="sesi"
             element={
@@ -63,16 +107,44 @@ export default function App() {
               />
             }
           />
-          {/* Form buat sesi (halaman lama) */}
-          <Route path="sesi/buat" element={<BuatSesi sesi={sesi} onBuat={buatSesi} onUbah={ubahSesi} />} />
 
-          <Route path="kelas" element={<Placeholder judul="Kelas & siswa" />} />
->>>>>>> a0cc0dd4dbd88867fa2dd6f87483cbac2f686b6f
-          <Route path="laporan" element={<Placeholder judul="Laporan" />} />
-          <Route path="pengaturan" element={<Placeholder judul="Pengaturan" />} />
+          {/* Buat Sesi Game */}
+          <Route
+            path="sesi/buat"
+            element={
+              <BuatSesi
+                sesi={sesi}
+                onBuat={buatSesi}
+                onUbah={ubahSesi}
+              />
+            }
+          />
+
+          {/* Kelas & Siswa */}
+          <Route
+            path="kelas"
+            element={<KelasSiswa />}
+          />
+
+          {/* Laporan */}
+          <Route
+            path="laporan"
+            element={<Placeholder judul="Laporan" />}
+          />
+
+          {/* Pengaturan */}
+          <Route
+            path="pengaturan"
+            element={<Placeholder judul="Pengaturan" />}
+          />
+
         </Route>
 
-        <Route path="*" element={<Navigate to="/guru/dashboard" replace />} />
+        <Route
+          path="*"
+          element={<Navigate to="/guru/dashboard" replace />}
+        />
+
       </Routes>
     </BrowserRouter>
   )
