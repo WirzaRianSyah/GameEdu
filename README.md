@@ -1,4 +1,4 @@
-# GameEdu
+ s# GameEdu
 
 Platform game edukasi (Web, Smartboard, dan Mobile) untuk pembelajaran interaktif.
 Final Project Pemrograman Web II — Universitas Nurul Huda.
@@ -35,9 +35,9 @@ src/
 ```
 
 ## Anggota Kelompok
-| Nama | NIM | Peran |
-|------|-----|-------|
-| ... | ... | Ketua |
-| ... | ... | Anggota |
-| ... | ... | Anggota |
-| ... | ... | Anggota |
+|     Nama       |   NIM     |  Peran  |
+|----------------|-----------|---------|
+| Wirza Riansyah |2455202075 |  Ketua  |
+| Iqbal Maulana  |2455202033 | Anggota |
+| Ibnu Nurhakim  |2455202086 | Anggota |
+| Ares Setiawan  |2455202011 | Anggota |
