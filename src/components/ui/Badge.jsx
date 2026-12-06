@@ -9,7 +9,7 @@ const warnaLevel = {
 
 export default function Badge({ children }) {
   return (
-    <span className={`inline-block px-2 py-0.5 rounded text-xs font-semibold ${warnaLevel[children] ?? 'bg-slate-100 text-slate-700'}`}>
+    <span className={`inline-block px-2 py-0.5 rounded text-xs font-semibold ${warnaLevel[String(children).slice(0, 2)] ?? 'bg-slate-100 text-slate-700'}`}>
       {children}
     </span>
   )

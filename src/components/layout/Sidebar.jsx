@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom'
+import { usePengaturan } from '../../context/PengaturanContext'
 
 const menu = [
   { to: '/guru/dashboard', label: 'Beranda', icon: '🏠' },
@@ -11,6 +12,9 @@ const menu = [
 
 // open & onClose dipakai di layar kecil (sidebar jadi menu geser)
 export default function Sidebar({ open, onClose }) {
+  const { pengaturan } = usePengaturan()
+  const inisial = pengaturan.namaGuru.trim().split(/\s+/).map((k) => k[0]).join('').slice(0, 2).toUpperCase() || 'GR'
+
   return (
     <>
       {/* Latar gelap saat menu terbuka di HP */}
@@ -20,7 +24,7 @@ export default function Sidebar({ open, onClose }) {
 
       <aside
         id="sidebar"
-        className={`fixed lg:static inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 p-5 flex flex-col
+        className={`print:hidden fixed lg:static inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 p-5 flex flex-col
           transform transition-transform duration-200 ${open ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}
       >
         <div className="flex items-center gap-2 mb-8">
@@ -49,10 +53,10 @@ export default function Sidebar({ open, onClose }) {
         </nav>
 
         <div className="mt-auto flex items-center gap-3 pt-6">
-          <div className="w-10 h-10 rounded-full bg-emerald-400 grid place-items-center font-bold" aria-hidden="true">GR</div>
+          <div className="w-10 h-10 rounded-full bg-emerald-400 grid place-items-center font-bold" aria-hidden="true">{inisial}</div>
           <div className="text-sm">
-            <b>Guru</b>
-            <div className="text-slate-500 text-xs">Matematika</div>
+            <b>{pengaturan.namaGuru}</b>
+            <div className="text-slate-500 text-xs">{pengaturan.mapel}</div>
           </div>
         </div>
       </aside>

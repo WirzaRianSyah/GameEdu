@@ -1,7 +1,7 @@
 // Bar atas: hanya muncul di layar kecil, berisi tombol buka menu
 export default function Topbar({ onMenu, menuOpen }) {
   return (
-    <header className="lg:hidden sticky top-0 z-20 flex items-center gap-3 bg-white border-b border-slate-200 px-4 py-3">
+    <header className="lg:hidden print:hidden sticky top-0 z-20 flex items-center gap-3 bg-white border-b border-slate-200 px-4 py-3">
       <button
         type="button"
         onClick={onMenu}
