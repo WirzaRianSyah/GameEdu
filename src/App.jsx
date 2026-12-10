@@ -9,7 +9,9 @@ import TambahSoal from './pages/guru/TambahSoal'
 import SesiGame from './pages/guru/SesiGame.jsx'
 import BuatSesi from './pages/guru/BuatSesi'
 import KelasSiswa from './pages/guru/Kelas & siswa'
-import Placeholder from './pages/guru/Placeholder'
+import Laporan from './pages/guru/Laporan'
+import Pengaturan from './pages/guru/Pengaturan'
+import { PengaturanProvider } from './context/PengaturanContext'
 
 import { soalAwal, sesiAwal } from './data/dummy'
 
@@ -68,6 +70,7 @@ export default function App() {
     )
 
   return (
+    <PengaturanProvider>
     <BrowserRouter>
       <Routes>
 
@@ -129,13 +132,13 @@ export default function App() {
           {/* Laporan */}
           <Route
             path="laporan"
-            element={<Placeholder judul="Laporan" />}
+            element={<Laporan sesi={sesi} />}
           />
 
           {/* Pengaturan */}
           <Route
             path="pengaturan"
-            element={<Placeholder judul="Pengaturan" />}
+            element={<Pengaturan />}
           />
 
         </Route>
@@ -147,5 +150,6 @@ export default function App() {
 
       </Routes>
     </BrowserRouter>
+    </PengaturanProvider>
   )
 }
