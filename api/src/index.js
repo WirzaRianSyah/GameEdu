@@ -4,6 +4,8 @@ import dotenv from 'dotenv';
 import pool from './config/db.js';
 import kuisRoutes from './routes/kuis.routes.js';
 import soalRoutes from './routes/soal.routes.js';
+import kelasRoutes from './routes/kelas.routes.js';
+import siswaRoutes from './routes/siswa.routes.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 dotenv.config();
@@ -31,6 +33,13 @@ app.get('/api/health', async (req, res, next) => {
 // Routes utama
 app.use('/api/kuis', kuisRoutes);
 app.use('/api/soal', soalRoutes);
+app.use('/api/kelas', kelasRoutes);
+app.use('/api/siswa', siswaRoutes);
+
+// Alamat /api yang tidak ada
+app.use('/api', (req, res) => {
+  res.status(404).json({ data: null, pesan: `Endpoint ${req.method} ${req.originalUrl} tidak ditemukan` });
+});
 
 // Error handler di paling akhir
 app.use(errorHandler);
