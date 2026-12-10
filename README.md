@@ -14,11 +14,20 @@ Final Project Pemrograman Web II — Universitas Nurul Huda.
 React + Vite, React Router, Tailwind CSS
 
 ## Cara menjalankan
-```bash
-npm install
-npm run dev
+```Shell
+# 1. Database
+mysql -u root -p < api/database/schema.sql
+mysql -u root -p dolan < api/database/seed.sql
+
+# 2. API (terminal 1)
+cd api && cp .env.example .env && npm install && npm run dev
+#    → http://localhost:3000
+
+# 3. Web guru + smartboard (terminal 2)
+cd web && cp .env.example .env && npm install && npm run dev
+#    → http://localhost:5173/guru   dan   http://localhost:5173/arena
+
 ```
-Buka http://localhost:5173
 
 ## Struktur folder
 ```
