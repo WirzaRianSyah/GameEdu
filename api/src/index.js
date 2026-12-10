@@ -6,6 +6,8 @@ import kuisRoutes from './routes/kuis.routes.js';
 import soalRoutes from './routes/soal.routes.js';
 import kelasRoutes from './routes/kelas.routes.js';
 import siswaRoutes from './routes/siswa.routes.js';
+import sesiRoutes from './routes/sesi.routes.js';
+import authRoutes from './routes/auth.routes.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 dotenv.config();
@@ -35,6 +37,8 @@ app.use('/api/kuis', kuisRoutes);
 app.use('/api/soal', soalRoutes);
 app.use('/api/kelas', kelasRoutes);
 app.use('/api/siswa', siswaRoutes);
+app.use('/api/sesi', sesiRoutes);
+app.use('/api/auth', authRoutes);
 
 // Alamat /api yang tidak ada
 app.use('/api', (req, res) => {

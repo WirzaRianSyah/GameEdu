@@ -181,9 +181,166 @@ Berhasil (200):
 
 ---
 
+## Sesi Game
+
+Status sesi dan perubahan yang diizinkan:
+
+| Dari | Boleh menjadi |
+| --- | --- |
+| `draf` | `terjadwal`, `berlangsung` |
+| `terjadwal` | `draf`, `berlangsung` |
+| `berlangsung` | `selesai` |
+| `selesai` | — (tidak bisa diubah lagi) |
+
+### GET /api/sesi
+
+Daftar sesi. Filter opsional: `?status=terjadwal` dan `?kelas_id=1`.
+Urutan: berlangsung → terjadwal → draf → selesai.
+
+Berhasil (200):
+```json
+{
+  "data": [
+    { "id": 1, "guru_id": 1, "kuis_id": 1, "kelas_id": 1,
+      "nama": "Speed Clash Barisan XI IPA 2", "template": "speed_clash", "mode": "arena",
+      "kode_room": "482913", "status": "terjadwal", "jadwal": "2026-12-11 08:00:00",
+      "mulai_at": null, "selesai_at": null,
+      "kuis_judul": "Bab 3 · Barisan dan Deret", "kelas_nama": "XI IPA 2",
+      "jumlah_soal": 4, "jumlah_peserta": 0 }
+  ],
+  "pesan": "Daftar sesi berhasil diambil"
+}
+```
+
+### GET /api/sesi/:id
+
+Detail satu sesi, ditambah `peserta` (urut poin tertinggi) dan `petak_sawah` (25 petak untuk template `rebut_sawah`, kosong untuk `speed_clash`).
+
+```json
+{
+  "data": {
+    "id": 2, "nama": "Rebut Sawah Bab 3", "template": "rebut_sawah", "kode_room": "663134",
+    "status": "terjadwal", "...": "...",
+    "peserta": [ { "siswa_id": 1, "nama": "Rara Anggraini", "nis": "20261001", "tim": "A", "poin": 0, "tereliminasi": 0 } ],
+    "petak_sawah": [ { "id": 1, "sesi_id": 2, "baris": 1, "kolom": 1, "nilai": 200, "tim_pemilik": null } ]
+  },
+  "pesan": "Detail sesi berhasil diambil"
+}
+```
+
+### POST /api/sesi
+
+Membuat sesi. `kode_room` (6 angka) dibuat otomatis dan unik. Template `rebut_sawah` otomatis dibuatkan papan 5×5 (tengah 500, cincin dalam 300, pinggir 100/200).
+
+Body:
+```json
+{ "nama": "Rebut Sawah Bab 3", "kuis_id": 1, "kelas_id": 1,
+  "template": "rebut_sawah", "mode": "arena", "jadwal": "2026-12-11 08:00" }
+```
+
+| Field | Wajib | Keterangan |
+| --- | --- | --- |
+| `nama` | ya | maks. 100 karakter |
+| `kuis_id` | ya | kuis milik guru, status `siap`, minimal 1 soal |
+| `kelas_id` | ya | kelas milik guru |
+| `template` | tidak | `speed_clash` (default) / `rebut_sawah` |
+| `mode` | tidak | `arena` (default) / `latihan` |
+| `jadwal` | tidak | `"2026-12-11 08:00"` atau `"2026-12-11T08:00"` |
+| `status` | tidak | `draf` / `terjadwal`. Default: `terjadwal` kalau ada jadwal, selain itu `draf` |
+
+Berhasil (201):
+```json
+{ "data": { "id": 2, "kode_room": "663134", "status": "terjadwal", "...": "..." },
+  "pesan": "Sesi berhasil dibuat dengan kode room 663134" }
+```
+
+Gagal (400):
+```json
+{ "data": null, "pesan": "Kuis masih draf. Ubah status kuis menjadi \"siap\" dulu" }
+```
+
+### PUT /api/sesi/:id
+
+Mengubah sebagian data sesi. Contoh memulai sesi:
+
+```json
+{ "status": "berlangsung" }
+```
+
+Aturan:
+- Status mengikuti tabel di atas. `mulai_at` / `selesai_at` diisi otomatis saat status menjadi `berlangsung` / `selesai`.
+- `terjadwal` wajib punya jadwal.
+- `kuis_id`, `kelas_id`, `template`, `mode` tidak bisa diubah saat `berlangsung` (409).
+- Ganti `template` ke `rebut_sawah` → papan dibuat; ke `speed_clash` → papan dihapus.
+- Sesi `selesai` tidak bisa diubah sama sekali (409).
+
+Gagal (409):
+```json
+{ "data": null, "pesan": "Status tidak bisa diubah dari 'terjadwal' ke 'selesai'" }
+```
+
+### DELETE /api/sesi/:id
+
+Menghapus sesi beserta peserta, papan sawah, dan jawabannya. Sesi yang `berlangsung` tidak bisa dihapus (409).
+
+---
+
+## Pairing Smartboard
+
+Alur: smartboard menampilkan kode (contoh `K7Q-29D`) → guru mengetik kode itu di web → smartboard yang terus menanyakan status mendapat token.
+
+### POST /api/auth/pairing
+
+Dipanggil **web guru**. Menghubungkan smartboard dengan akun guru. Kode yang sama dipakai lagi → data smartboard lama diperbarui.
+
+Body:
+```json
+{ "kode_pairing": "K7Q-29D", "nama": "Smartboard Ruang XI IPA 2" }
+```
+
+Berhasil (201):
+```json
+{
+  "data": { "id": 2, "guru_id": 1, "nama": "Smartboard Ruang XI IPA 2", "kode_pairing": "K7Q-29D",
+            "terakhir_aktif": "2026-12-10 19:20:00", "guru_nama": "Rizki Pratama, M.Pd." },
+  "pesan": "Smartboard \"Smartboard Ruang XI IPA 2\" berhasil terhubung"
+}
+```
+
+Gagal (400):
+```json
+{ "data": null, "pesan": "Kode pairing harus seperti K7Q-29D" }
+```
+
+### GET /api/auth/pairing/:kode
+
+Dipanggil **smartboard** (tanpa login), misalnya setiap 3 detik, sampai guru menghubungkan kodenya.
+
+Berhasil (200):
+```json
+{
+  "data": {
+    "token": "eyJhbGciOi...",
+    "smartboard": { "id": 2, "nama": "Smartboard Ruang XI IPA 2", "kode_pairing": "K7Q-29D" },
+    "guru": { "id": 1, "nama": "Rizki Pratama, M.Pd." }
+  },
+  "pesan": "Smartboard terhubung"
+}
+```
+
+Belum dihubungkan (404):
+```json
+{ "data": null, "pesan": "Kode belum dihubungkan oleh guru" }
+```
+
+Token berlaku 12 jam, berisi `{ smartboard_id, guru_id, peran: "smartboard" }`.
+
+---
+
 ## Riwayat perubahan
 
 | Tanggal | Endpoint | Perubahan |
 | --- | --- | --- |
 | 2026-12-10 | `/api/kelas`, `/api/siswa` | Endpoint kelas & siswa dibuat |
+| 2026-12-10 | `/api/sesi`, `/api/auth/pairing` | Endpoint sesi game & pairing smartboard dibuat |
 | 2026-12-10 | semua | Waktu dikirim sebagai teks `YYYY-MM-DD HH:mm:ss` (`dateStrings` di `db.js`) |
