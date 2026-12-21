@@ -11,7 +11,7 @@ const ALUR_STATUS = {
   selesai: [],
 };
 
-// Terima "2026-12-11T08:00", "2026-12-11 08:00" atau "...:00" → "2026-12-11 08:00:00"
+// Terima "2026-12-11T08:00", "2026-12-11 08:00" atau "...:00" -> "2026-12-11 08:00:00"
 function normalJadwal(nilai) {
   if (nilai === null || nilai === '') return null;
   const cocok = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})(:\d{2})?$/.exec(String(nilai).trim());
@@ -56,6 +56,22 @@ export async function index(req, res, next) {
       kelasId: kelas_id ? Number(kelas_id) : null,
     });
     res.json({ data, pesan: 'Daftar sesi berhasil diambil' });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// GET /api/sesi/kode/:kode  — detail sesi lengkap berdasarkan kode_room milik guru yang login
+export async function showByKode(req, res, next) {
+  try {
+    const kode = String(req.params.kode || '').trim();
+    const sesi = await Sesi.ambilSesiByKode(kode);
+    const guruId = guruIdFilter(req);
+    if (!sesi || (guruId && sesi.guru_id !== guruId)) {
+      return res.status(404).json({ data: null, pesan: 'Sesi tidak ditemukan' });
+    }
+    const data = await Sesi.ambilSesiLengkap(sesi.id);
+    res.json({ data, pesan: 'Detail sesi berhasil diambil' });
   } catch (err) {
     next(err);
   }
@@ -184,6 +200,62 @@ export async function update(req, res, next) {
 
     const data = await Sesi.ubahSesi(req.params.id, kolom, { templateLama: sesi.template });
     res.json({ data, pesan: 'Sesi berhasil diperbarui' });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// PUT /api/sesi/:id/petak/:petakId  — mengubah pemilik petak sawah saat sesi rebut_sawah berlangsung
+export async function updatePetak(req, res, next) {
+  try {
+    const sesi = await cariSesiMilik(req, req.params.id);
+
+    if (sesi.template !== 'rebut_sawah') {
+      return res.status(400).json({ data: null, pesan: 'Petak sawah hanya tersedia untuk template rebut_sawah' });
+    }
+    if (sesi.status !== 'berlangsung') {
+      return res.status(409).json({ data: null, pesan: 'Petak sawah hanya bisa diubah saat sesi berlangsung' });
+    }
+
+    const { tim_pemilik } = req.body;
+    if (tim_pemilik === undefined) {
+      return res.status(400).json({ data: null, pesan: 'tim_pemilik wajib diisi (A, B, C, D, atau null)' });
+    }
+
+    let timBersih = null;
+    if (tim_pemilik !== null) {
+      timBersih = String(tim_pemilik).trim().toUpperCase();
+      if (!Sesi.TIM_VALID.includes(timBersih)) {
+        return res.status(400).json({ data: null, pesan: 'tim_pemilik harus A, B, C, D, atau null' });
+      }
+    }
+
+    const petak = await Sesi.ubahPemilikPetak(sesi.id, req.params.petakId, timBersih);
+    if (!petak) {
+      return res.status(404).json({ data: null, pesan: 'Petak sawah tidak ditemukan' });
+    }
+    res.json({ data: petak, pesan: 'Petak sawah berhasil diperbarui' });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// POST /api/sesi/:id/hasil  — dikirim smartboard saat permainan selesai
+export async function simpanHasil(req, res, next) {
+  try {
+    const sesi = await cariSesiMilik(req, req.params.id);
+
+    if (!['berlangsung', 'selesai'].includes(sesi.status)) {
+      return res.status(409).json({ data: null, pesan: 'Hasil hanya bisa dikirim untuk sesi yang sedang berlangsung atau sudah selesai' });
+    }
+
+    const { peserta = [], jawaban = [] } = req.body || {};
+    if (!Array.isArray(peserta) || !Array.isArray(jawaban)) {
+      return res.status(400).json({ data: null, pesan: 'peserta dan jawaban harus berupa array' });
+    }
+
+    const data = await Sesi.simpanHasilSesi(sesi, { peserta, jawaban });
+    res.json({ data, pesan: 'Hasil sesi berhasil disimpan' });
   } catch (err) {
     next(err);
   }

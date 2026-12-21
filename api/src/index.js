@@ -8,6 +8,9 @@ import kelasRoutes from './routes/kelas.routes.js';
 import siswaRoutes from './routes/siswa.routes.js';
 import sesiRoutes from './routes/sesi.routes.js';
 import authRoutes from './routes/auth.routes.js';
+import guruRoutes from './routes/guru.routes.js';
+import laporanRoutes from './routes/laporan.routes.js';
+import { authGuru } from './middleware/authGuru.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 dotenv.config();
@@ -22,7 +25,7 @@ app.use(
 );
 app.use(express.json());
 
-// Cek kesehatan server & koneksi database
+// Cek kesehatan server & koneksi database (terbuka)
 app.get('/api/health', async (req, res, next) => {
   try {
     await pool.query('SELECT 1');
@@ -32,13 +35,17 @@ app.get('/api/health', async (req, res, next) => {
   }
 });
 
-// Routes utama
-app.use('/api/kuis', kuisRoutes);
-app.use('/api/soal', soalRoutes);
-app.use('/api/kelas', kelasRoutes);
-app.use('/api/siswa', siswaRoutes);
-app.use('/api/sesi', sesiRoutes);
+// Auth (login & status pairing tanpa token; POST pairing memakai authGuru di dalam auth.routes.js)
 app.use('/api/auth', authRoutes);
+
+// Routes utama wajib autentikasi guru / smartboard
+app.use('/api/kuis', authGuru, kuisRoutes);
+app.use('/api/soal', authGuru, soalRoutes);
+app.use('/api/kelas', authGuru, kelasRoutes);
+app.use('/api/siswa', authGuru, siswaRoutes);
+app.use('/api/sesi', authGuru, sesiRoutes);
+app.use('/api/laporan', authGuru, laporanRoutes);
+app.use('/api/guru', authGuru, guruRoutes);
 
 // Alamat /api yang tidak ada
 app.use('/api', (req, res) => {

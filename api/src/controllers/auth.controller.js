@@ -1,12 +1,58 @@
+import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import * as Guru from '../models/guru.model.js';
 import * as Smartboard from '../models/smartboard.model.js';
 import { guruIdBuat, kosong } from '../utils/http.js';
 
 // Format kode pairing yang tampil di layar smartboard, contoh K7Q-29D
 const FORMAT_KODE = /^[A-Z0-9]{3}-[A-Z0-9]{3}$/;
 
-// POST /api/auth/pairing  (dipanggil web GURU)
-// Guru mengetik kode yang tampil di layar smartboard → smartboard terhubung ke akun guru itu
+// POST /api/auth/login  (dipanggil web GURU)
+export async function login(req, res, next) {
+  try {
+    const email = String(req.body?.email ?? '').trim();
+    const password = String(req.body?.password ?? '');
+
+    if (!email || !password) {
+      return res.status(400).json({ data: null, pesan: 'Email dan password wajib diisi' });
+    }
+
+    const guru = await Guru.ambilByEmailUntukLogin(email);
+    if (!guru) {
+      return res.status(401).json({ data: null, pesan: 'Email atau password salah' });
+    }
+
+    const cocok = await bcrypt.compare(password, guru.password_hash);
+    if (!cocok) {
+      return res.status(401).json({ data: null, pesan: 'Email atau password salah' });
+    }
+
+    const token = jwt.sign(
+      { id: guru.id, peran: 'guru' },
+      process.env.JWT_SECRET,
+      { expiresIn: '7d' }
+    );
+
+    res.json({
+      data: {
+        token,
+        guru: {
+          id: guru.id,
+          nama: guru.nama,
+          email: guru.email,
+          mapel: guru.mapel,
+          sekolah: guru.sekolah,
+        },
+      },
+      pesan: 'Berhasil masuk',
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// POST /api/auth/pairing  (dipanggil web GURU, wajib login)
+// Guru mengetik kode yang tampil di layar smartboard -> smartboard terhubung ke akun guru itu
 export async function pairing(req, res, next) {
   try {
     const kode = String(req.body.kode_pairing || '').trim().toUpperCase();

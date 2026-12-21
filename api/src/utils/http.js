@@ -8,17 +8,17 @@ export function buatError(statusCode, pesan) {
   return err;
 }
 
-// ID guru yang sedang login.
-// Selama middleware authGuru belum ada, ID diambil dari body / query (?guru_id=1).
-// Setelah authGuru dipasang, req.guru.id otomatis dipakai.
+// ID guru yang sedang login dari middleware authGuru (req.guru.id).
 export function guruIdFilter(req) {
-  const id = req.guru?.id ?? req.body?.guru_id ?? req.query?.guru_id;
-  return id ? Number(id) : null;
+  return req.guru?.id ? Number(req.guru.id) : null;
 }
 
-// Sama seperti di atas, tapi untuk membuat data baru: default guru 1 (sama seperti kuis.model.js)
+// Sama seperti di atas, untuk membuat data baru wajib ada req.guru.id
 export function guruIdBuat(req) {
-  return guruIdFilter(req) ?? 1;
+  if (!req.guru?.id) {
+    throw buatError(401, 'Silakan login dulu');
+  }
+  return Number(req.guru.id);
 }
 
 // Teks kosong / hanya spasi dianggap tidak diisi

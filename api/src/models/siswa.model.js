@@ -2,13 +2,21 @@ import pool from '../config/db.js';
 
 export const TIM_VALID = ['A', 'B', 'C', 'D'];
 
+// Subquery terpisah agar SUM(poin) tidak berlipat ganda saat siswa punya banyak jawaban
+const KOLOM_STATISTIK = `
+  COALESCE((SELECT SUM(ps.poin) FROM peserta_sesi ps WHERE ps.siswa_id = s.id), 0)
+  + COALESCE((SELECT SUM(l.skor) FROM latihan l WHERE l.siswa_id = s.id), 0) AS xp,
+  (SELECT ROUND(AVG(j.benar) * 100) FROM jawaban j WHERE j.siswa_id = s.id) AS nilai,
+  (SELECT COUNT(*) FROM peserta_sesi ps WHERE ps.siswa_id = s.id) AS jumlah_sesi`;
+
 export async function ambilSiswaKelas(kelasId, { q, tim } = {}) {
   const [rows] = await pool.query(
-    `SELECT * FROM siswa
-     WHERE kelas_id = ?
-       AND (? IS NULL OR nama LIKE ? OR nis LIKE ?)
-       AND (? IS NULL OR tim_default = ?)
-     ORDER BY nama ASC`,
+    `SELECT s.*, ${KOLOM_STATISTIK}
+     FROM siswa s
+     WHERE s.kelas_id = ?
+       AND (? IS NULL OR s.nama LIKE ? OR s.nis LIKE ?)
+       AND (? IS NULL OR s.tim_default = ?)
+     ORDER BY s.nama ASC`,
     [kelasId, q || null, `%${q || ''}%`, `%${q || ''}%`, tim || null, tim || null]
   );
   return rows;
@@ -16,7 +24,7 @@ export async function ambilSiswaKelas(kelasId, { q, tim } = {}) {
 
 export async function ambilSiswaById(id) {
   const [rows] = await pool.query(
-    `SELECT s.*, k.nama AS kelas_nama
+    `SELECT s.*, k.nama AS kelas_nama, ${KOLOM_STATISTIK}
      FROM siswa s JOIN kelas k ON k.id = s.kelas_id
      WHERE s.id = ?`,
     [id]
