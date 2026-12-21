@@ -14,7 +14,7 @@ export default function Topbar({ onMenu, menuOpen }) {
           <path d="M4 6h16M4 12h16M4 18h16" />
         </svg>
       </button>
-      <span className="font-bold">GameEdu</span>
+      <span className="font-bold">DOLAN</span>
     </header>
-  )
+  );
 }
