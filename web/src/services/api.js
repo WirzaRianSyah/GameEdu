@@ -1,13 +1,59 @@
 // Satu-satunya tempat panggilan HTTP ke backend API DOLAN.
-const BASE = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '');
+// Kalau VITE_API_URL kosong, pakai host halaman ini + port 3000 (HP yang membuka http://<IP laptop>:5173 ikut benar).
+const BASE_DEFAULT =
+  typeof window !== 'undefined'
+    ? `${window.location.protocol}//${window.location.hostname}:3000`
+    : 'http://localhost:3000';
+export const API_BASE = (import.meta.env.VITE_API_URL || BASE_DEFAULT).replace(/\/+$/, '');
+const BASE = API_BASE;
 
 export const KUNCI_TOKEN = 'dolan_token';
 export const KUNCI_GURU = 'dolan_guru';
 export const KUNCI_TOKEN_ARENA = 'tokenArena';
 export const KUNCI_INFO_ARENA = 'arena_info';
+export const KUNCI_TOKEN_SISWA = 'tokenSiswa';
+export const KUNCI_INFO_SISWA = 'siswa_info';
 
 function sedangDiArena() {
   return typeof window !== 'undefined' && window.location.pathname.startsWith('/arena');
+}
+
+function sedangDiMain() {
+  return typeof window !== 'undefined' && window.location.pathname.startsWith('/main');
+}
+
+export function ambilTokenSiswa() {
+  try {
+    return localStorage.getItem(KUNCI_TOKEN_SISWA) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function ambilInfoSiswa() {
+  try {
+    return JSON.parse(localStorage.getItem(KUNCI_INFO_SISWA)) || null;
+  } catch {
+    return null;
+  }
+}
+
+export function simpanSesiSiswa(token, siswa) {
+  try {
+    localStorage.setItem(KUNCI_TOKEN_SISWA, token);
+    if (siswa) localStorage.setItem(KUNCI_INFO_SISWA, JSON.stringify(siswa));
+  } catch {
+    // Abaikan
+  }
+}
+
+export function hapusSesiSiswa() {
+  try {
+    localStorage.removeItem(KUNCI_TOKEN_SISWA);
+    localStorage.removeItem(KUNCI_INFO_SISWA);
+  } catch {
+    // Abaikan
+  }
 }
 
 export function ambilTokenGuru() {
@@ -28,6 +74,7 @@ export function ambilTokenArena() {
 
 // Untuk area /arena: pakai tokenArena dulu, kalau kosong pakai token guru di browser yang sama
 export function ambilToken() {
+  if (sedangDiMain()) return ambilTokenSiswa();
   if (sedangDiArena()) {
     return ambilTokenArena() || ambilTokenGuru();
   }
@@ -108,7 +155,12 @@ async function panggil(url, opsi = {}) {
 
   // Untuk endpoint berautentikasi, status 401 berarti token habis/tidak valid
   if (res.status === 401 && pakaiToken && url !== '/api/auth/login') {
-    if (sedangDiArena()) {
+    if (sedangDiMain()) {
+      hapusSesiSiswa();
+      if (typeof window !== 'undefined' && window.location.pathname !== '/main') {
+        window.location.href = '/main';
+      }
+    } else if (sedangDiArena()) {
       hapusSesiArena();
       if (!ambilTokenGuru() && typeof window !== 'undefined' && window.location.pathname !== '/arena') {
         window.location.href = '/arena';
@@ -261,3 +313,33 @@ export const simpanHasil = (sesiId, body) =>
 export const ambilLaporanKelas = (kelasId) => panggil(`/api/laporan/kelas/${kelasId}`);
 
 export const ambilLaporanSesi = (sesiId) => panggil(`/api/laporan/sesi/${sesiId}`);
+
+// === Mobile Siswa (halaman uji /main) ===
+export const masukSiswa = (kodeKelas, nis) =>
+  panggil('/api/mobile/masuk', {
+    method: 'POST',
+    pakaiToken: false,
+    body: JSON.stringify({ kodeKelas, nis }),
+  });
+
+export const ambilBerandaSiswa = () => panggil('/api/mobile/beranda');
+
+export const gabungSesiSiswa = (kodeRoom) =>
+  panggil('/api/mobile/sesi/gabung', { method: 'POST', body: JSON.stringify({ kodeRoom }) });
+
+export const ambilLatihanSiswa = () => panggil('/api/mobile/latihan');
+
+export const mulaiLatihanSiswa = (kuisId) =>
+  panggil(`/api/mobile/latihan/${kuisId}/mulai`, { method: 'POST' });
+
+export const jawabLatihanSiswa = (percobaanId, body) =>
+  panggil(`/api/mobile/latihan/percobaan/${percobaanId}/jawab`, {
+    method: 'POST',
+    body: JSON.stringify(body),
+  });
+
+export const hasilLatihanSiswa = (percobaanId) =>
+  panggil(`/api/mobile/latihan/percobaan/${percobaanId}/hasil`);
+
+export const ambilPeringkatSiswa = (periode = 'semua') =>
+  panggil(`/api/mobile/peringkat?periode=${encodeURIComponent(periode)}`);

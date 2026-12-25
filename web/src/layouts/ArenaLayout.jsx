@@ -7,6 +7,7 @@ export default function ArenaLayout({
   kembaliKe = '/arena/beranda',
   tampilkanKembali = true,
   aksiKanan = null,
+  labelMode = null,
 }) {
   const navigate = useNavigate();
   const [layarPenuh, setLayarPenuh] = useState(
@@ -72,9 +73,7 @@ export default function ArenaLayout({
             </span>
           </div>
 
-          <div className="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs font-semibold tracking-wide">
-            Mode demo — jawaban siswa disimulasikan
-          </div>
+          {labelMode}
 
           <div className="flex items-center gap-2">
             {aksiKanan}

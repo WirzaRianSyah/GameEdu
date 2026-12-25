@@ -1,34 +1,6 @@
+import { GAYA_OPSI } from '../../theme/tokens';
+
 // Kartu pilihan jawaban: wajib memuat huruf + bentuk + warna kontras tinggi (aksesibel buta warna)
-const GAYA_OPSI = {
-  A: {
-    bentuk: '▲',
-    namaBentuk: 'Segitiga',
-    bg: 'bg-rose-600',
-    border: 'border-rose-400',
-    bar: 'bg-rose-300',
-  },
-  B: {
-    bentuk: '◆',
-    namaBentuk: 'Belah ketupat',
-    bg: 'bg-sky-600',
-    border: 'border-sky-400',
-    bar: 'bg-sky-300',
-  },
-  C: {
-    bentuk: '●',
-    namaBentuk: 'Lingkaran',
-    bg: 'bg-amber-500 text-slate-950',
-    border: 'border-amber-300',
-    bar: 'bg-amber-200',
-  },
-  D: {
-    bentuk: '■',
-    namaBentuk: 'Kotak',
-    bg: 'bg-emerald-600',
-    border: 'border-emerald-400',
-    bar: 'bg-emerald-300',
-  },
-};
 
 export default function OptionTile({
   huruf = 'A',

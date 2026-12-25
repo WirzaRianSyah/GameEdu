@@ -17,6 +17,21 @@ import ArenaLoginPage from './pages/arena/ArenaLoginPage';
 import ArenaBerandaPage from './pages/arena/ArenaBerandaPage';
 import SpeedClashPage from './pages/arena/SpeedClashPage';
 import RebutSawahPage from './pages/arena/RebutSawahPage';
+import RuteSiswa from './components/RuteSiswa';
+import MainMasukPage from './pages/main/MainMasukPage';
+import MainBerandaPage from './pages/main/MainBerandaPage';
+import MainRoomPage from './pages/main/MainRoomPage';
+import MainLatihanPage from './pages/main/MainLatihanPage';
+import MainLatihanKerjaPage from './pages/main/MainLatihanKerjaPage';
+import MainPeringkatPage from './pages/main/MainPeringkatPage';
+
+const halamanSiswa = [
+  ['beranda', MainBerandaPage],
+  ['room/:kodeRoom', MainRoomPage],
+  ['latihan', MainLatihanPage],
+  ['latihan/:kuisId', MainLatihanKerjaPage],
+  ['peringkat', MainPeringkatPage],
+];
 
 export default function App() {
   return (
@@ -53,6 +68,21 @@ export default function App() {
               }
             />
             <Route path="/arena/*" element={<Navigate to="/arena" replace />} />
+
+            {/* Halaman uji siswa (dibuka di HP lewat browser) */}
+            <Route path="/main" element={<MainMasukPage />} />
+            {halamanSiswa.map(([jalur, Halaman]) => (
+              <Route
+                key={jalur}
+                path={`/main/${jalur}`}
+                element={
+                  <RuteSiswa>
+                    <Halaman />
+                  </RuteSiswa>
+                }
+              />
+            ))}
+            <Route path="/main/*" element={<Navigate to="/main" replace />} />
 
             <Route path="/" element={<Navigate to="/guru/dashboard" replace />} />
 

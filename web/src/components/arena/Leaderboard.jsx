@@ -2,16 +2,19 @@ import TeamBadge from './TeamBadge';
 import { infoTim, KODE_TIM } from '../../theme/tokens';
 
 // Papan peringkat 5 besar siswa + total poin tiap tim
-export default function Leaderboard({ peserta = [], modeArena = false }) {
+// timServer: [{ tim, poin }] dari leaderboard:update (kalau kosong, dihitung dari peserta)
+export default function Leaderboard({ peserta = [], modeArena = false, timServer = null }) {
   const urut = [...peserta].sort((a, b) => Number(b.poin || 0) - Number(a.poin || 0));
   const limaBesar = urut.slice(0, 5);
 
-  const skorTim = KODE_TIM.map((kode) => ({
-    kode,
-    poin: peserta
-      .filter((p) => p.tim === kode)
-      .reduce((acc, p) => acc + Number(p.poin || 0), 0),
-  })).sort((a, b) => b.poin - a.poin);
+  const skorTim = timServer?.length
+    ? timServer.map((t) => ({ kode: t.tim, poin: Number(t.poin || 0) }))
+    : KODE_TIM.map((kode) => ({
+        kode,
+        poin: peserta
+          .filter((p) => p.tim === kode)
+          .reduce((acc, p) => acc + Number(p.poin || 0), 0),
+      })).sort((a, b) => b.poin - a.poin);
 
   return (
     <div className="grid grid-cols-12 gap-4 h-full min-h-0">

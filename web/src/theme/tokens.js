@@ -13,6 +13,14 @@ export function infoTim(kode) {
   return TIM[huruf] || TIM.A;
 }
 
+// Gaya pilihan jawaban A-D: huruf + bentuk + warna (dipakai smartboard OptionTile & HP siswa)
+export const GAYA_OPSI = {
+  A: { bentuk: '▲', namaBentuk: 'Segitiga', bg: 'bg-rose-600', border: 'border-rose-400', bar: 'bg-rose-300' },
+  B: { bentuk: '◆', namaBentuk: 'Belah ketupat', bg: 'bg-sky-600', border: 'border-sky-400', bar: 'bg-sky-300' },
+  C: { bentuk: '●', namaBentuk: 'Lingkaran', bg: 'bg-amber-500 text-slate-950', border: 'border-amber-300', bar: 'bg-amber-200' },
+  D: { bentuk: '■', namaBentuk: 'Kotak', bg: 'bg-emerald-600', border: 'border-emerald-400', bar: 'bg-emerald-300' },
+};
+
 export const LEVEL_BLOOM = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6'];
 
 export const NAMA_TEMPLATE = {
@@ -53,6 +61,15 @@ export const DAFTAR_MAPEL = [
 export function urlSmartboard(sesi) {
   const jalur = sesi?.template === 'rebut_sawah' ? 'sawah' : 'speed';
   return `/arena/${jalur}/${sesi?.kode_room || ''}`;
+}
+
+// Alamat halaman uji siswa. Smartboard dibuka di localhost -> pakai IP Wi-Fi laptop dari server.
+export function alamatHalamanSiswa(alamatLan = []) {
+  if (typeof window === 'undefined') return '/main';
+  const { protocol, hostname, port } = window.location;
+  const lokal = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(hostname);
+  const host = lokal && alamatLan[0] ? alamatLan[0] : hostname;
+  return `${protocol}//${host}${port ? `:${port}` : ''}/main`;
 }
 
 export function formatTanggal(teks) {
