@@ -1,52 +1,95 @@
- s# GameEdu
+# DOLAN — Digital Olah Logika Ajar Nusantara
 
-Platform game edukasi (Web, Smartboard, dan Mobile) untuk pembelajaran interaktif.
+Platform game edukasi interaktif (Web Guru, Smartboard 16:9, dan Mobile) untuk pembelajaran di kelas.
 Final Project Pemrograman Web II — Universitas Nurul Huda.
 
-## Milestone 1: Tampilan Web Guru
-- Dashboard guru (statistik, mode game, soal terbaru, notifikasi)
-- Bank soal (cari & filter level)
-- Form tambah soal (pilihan ganda / benar-salah / isian, dengan validasi)
-- Form buat sesi game (kode join otomatis)
-- Responsif (menu geser di HP) dan aksesibel (label, fokus keyboard, aria)
+## Fitur Utama
+- **Web Guru (`/guru/*`):** autentikasi JWT, Beranda statistik, Bank Soal (CRUD kuis & soal `pg`/`bs`/`isian`, filter Bloom/tipe/kesulitan), Manajemen Sesi Game (`Speed Clash` & `Rebut Sawah`, duplikat, jadwal), Kelas & Siswa (CRUD, bagi tim acak, impor CSV, salin kode gabung), Laporan (akurasi per level Bloom, indikasi miskonsepsi, peringkat peserta dengan KKM, sebaran nilai, klasemen tim, petak sawah, unduh CSV & cetak), serta Pengaturan profil, password, preferensi lokal, dan pairing smartboard.
+- **Smartboard (`/arena/*`):** layar penuh rasio 16:9 berlatar gelap, kontras tinggi, teks besar (minimal 24px), dukungan layar penuh (`F`) dan navigasi keyboard (`Spasi`), pairing kode `XXX-XXX` (atau pakai akun guru di browser yang sama), **Speed Clash** (lobi, soal, buka jawaban + bar pemilih + pembahasan, eliminasi & revival tiap 3 soal di mode arena, podium), dan **Rebut Sawah** (papan 5×5 interaktif dengan persistensi API saat refresh).
+
+> **Catatan Mode Demo:** Karena aplikasi HP siswa dan server Socket.io belum digabungkan, layar smartboard saat ini berjalan dalam **Mode Demo** — jawaban siswa disimulasikan secara deterministik di [useSimulasiJawaban.js](web/src/hooks/useSimulasiJawaban.js) dan label `"Mode demo — jawaban siswa disimulasikan"` selalu ditampilkan di bagian atas panggung.
 
 ## Teknologi
-React + Vite, React Router, Tailwind CSS
+- **Backend (`api/`):** Node.js (ESM), Express 4, MySQL 8 (`mysql2`), JWT (`jsonwebtoken`), `bcryptjs`
+- **Frontend (`web/`):** React 19, Vite 8, React Router 7, Tailwind CSS 4
 
-## Cara menjalankan
-```Shell
-# 1. Database
-mysql -u root -p < api/database/schema.sql
-mysql -u root -p dolan < api/database/seed.sql
+## Cara Menjalankan
 
-# 2. API (terminal 1)
-cd api && cp .env.example .env && npm install && npm run dev
-#    → http://localhost:3000
+1. **Database (Laragon / MySQL 8)**
+   - Nyalakan MySQL di Laragon (default: user `root` tanpa password).
+   - Impor skema dan data awal:
+   ```powershell
+   # Windows PowerShell (sesuaikan path mysql.exe Laragon jika berbeda)
+   cmd /c "mysql -u root < api\database\schema.sql"
+   cmd /c "mysql -u root dolan < api\database\seed.sql"
+   ```
 
-# 3. Web guru + smartboard (terminal 2)
-cd web && cp .env.example .env && npm install && npm run dev
-#    → http://localhost:5173/guru   dan   http://localhost:5173/arena
+2. **API Backend (terminal 1, port 3000)**
+   ```powershell
+   cd api
+   npm install
+   copy .env.example .env
+   # Isi JWT_SECRET di api/.env dengan teks acak panjang (DB_USER=root, DB_PASS kosong, DB_NAME=dolan)
+   npm run dev
+   ```
+   Cek kesehatan server: `http://localhost:3000/api/health`
 
-```
+3. **Web Guru & Smartboard (terminal 2, port 5173)**
+   ```powershell
+   cd web
+   npm install
+   copy .env.example .env
+   # Pastikan VITE_API_URL=http://localhost:3000
+   npm run dev
+   ```
+   Akses: `http://localhost:5173`
 
-## Struktur folder
-```
-src/
-├── components/
-│   ├── ui/          # Button, Card, Badge, FormField (komponen umum)
-│   ├── layout/      # Sidebar, Topbar
-│   ├── dashboard/   # HeroBanner, StatCard, GameModeCard, NotificationList
-│   └── soal/        # SoalTable
-├── layouts/         # GuruLayout (sidebar + konten)
-├── pages/guru/      # Dashboard, BankSoal, TambahSoal, BuatSesi, Placeholder
-├── data/            # data dummy
-└── App.jsx          # routing
-```
+## Akun Login Contoh (Seed)
+| Email | Password |
+| --- | --- |
+| `guru@dolan.sch.id` | `password123` |
+
+## Daftar Rute Web
+| Rute | Halaman | Keterangan |
+| --- | --- | --- |
+| `/login` | Login Guru | Autentikasi JWT guru |
+| `/guru` | Redirect | Otomatis ke `/guru/dashboard` |
+| `/guru/dashboard` | Beranda | Statistik, sesi aktif, sebaran Bloom, XP tertinggi |
+| `/guru/soal` | Bank Soal | Daftar kuis & soal, filter Bloom/tipe/kesulitan |
+| `/guru/soal/tambah` | Tambah Soal | Form tambah soal `pg`/`bs`/`isian` (`?kuis=ID`) |
+| `/guru/soal/:id/edit` | Edit Soal | Form edit soal |
+| `/guru/sesi` | Sesi Game | Tab status, mulai/duplikat/edit/hapus sesi |
+| `/guru/sesi/buat` | Buat / Edit Sesi | Pilih kelas, kuis siap, template, mode, jadwal (`?edit=ID` / `?kuis=ID`) |
+| `/guru/kelas` | Kelas & Siswa | CRUD kelas/siswa, kode gabung, bagi tim acak, impor CSV |
+| `/guru/laporan` | Laporan | Rekap kelas, Bloom, miskonsepsi, detail sesi (`?sesi=ID`) |
+| `/guru/pengaturan` | Pengaturan | Profil, ganti password, preferensi lokal, pairing smartboard |
+| `/arena` | Login Pairing Smartboard | Kode pairing `XXX-XXX` / pakai akun guru |
+| `/arena/beranda` | Beranda Smartboard | Pilih sesi berlangsung atau terjadwal |
+| `/arena/speed/:kodeRoom` | Speed Clash | Smartboard Mode Demo Speed Clash |
+| `/arena/sawah/:kodeRoom` | Rebut Sawah | Smartboard Mode Demo papan 5×5 |
+
+## Cara Menghubungkan Smartboard
+1. Buka `http://localhost:5173/arena` di layar/tab smartboard — kode pairing acak format `XXX-XXX` akan tampil.
+2. Pada web guru, buka menu **Pengaturan → Hubungkan smartboard**, masukkan kode tersebut beserta nama smartboard, lalu klik **Hubungkan**.
+3. Layar smartboard (yang memeriksa `GET /api/auth/pairing/:kode` setiap 3 detik) otomatis menerima token smartboard (`tokenArena`) dan berpindah ke `/arena/beranda`.
+4. *Jalan pintas di browser yang sama:* jika guru sudah login di browser yang sama, klik tombol **"Pakai akun guru di browser ini"** pada halaman `/arena`.
+
+## Warna Tim Resmi
+| Tim | Nama | Latar | Teks |
+| --- | --- | --- | --- |
+| A | Komering | `#A5B4FC` | `#1E1B4B` |
+| B | Ogan | `#FDBA74` | `#431407` |
+| C | Lematang | `#5EEAD4` | `#042F2E` |
+| D | Musi | `#F9A8D4` | `#500724` |
+
+## Dokumentasi
+- [docs/API.md](docs/API.md) — Daftar lengkap endpoint REST API, format respons, contoh body, dan autentikasi.
+- [docs/EVENTS.md](docs/EVENTS.md) — Kontrak event realtime Socket.io untuk integrasi aplikasi HP siswa.
 
 ## Anggota Kelompok
-|     Nama       |   NIM     |  Peran  |
-|----------------|-----------|---------|
-| Wirza Riansyah |2455202075 |  Ketua  |
-| Iqbal Maulana  |2455202033 | Anggota |
-| Ibnu Nurhakim  |2455202086 | Anggota |
-| Ares Setiawan  |2455202011 | Anggota |
+| Nama | NIM | Peran |
+| --- | --- | --- |
+| Wirza Riansyah | 2455202075 | Ketua |
+| Iqbal Maulana | 2455202033 | Anggota |
+| Ibnu Nurhakim | 2455202086 | Anggota |
+| Ares Setiawan | 2455202011 | Anggota |
