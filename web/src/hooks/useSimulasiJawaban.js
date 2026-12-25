@@ -1,7 +1,5 @@
-// Hook dan fungsi bantu simulasi jawaban siswa untuk Mode Demo smartboard.
-// Terpisah di file ini agar nanti mudah diganti dengan event realtime Socket.io.
+// Hook dan fungsi bantu simulasi jawaban siswa untuk Mode Demo smartboard (dipakai useArenaDemo).
 import { useCallback, useRef } from 'react';
-import { KODE_TIM } from '../theme/tokens';
 
 const LEVEL_YAKIN = ['ragu', 'cukup', 'yakin'];
 
@@ -90,37 +88,6 @@ export function buatSimulasiSoal(soal, pesertaAktif = []) {
       yakin,
     };
   });
-}
-
-// Buat hasil simulasi per tim untuk 1 giliran Rebut Sawah (dari simulasi siswa di tiap tim)
-export function buatSimulasiTim(soal, siswaList = []) {
-  const hasilSiswa = buatSimulasiSoal(soal, siswaList);
-  const siswaMap = new Map(siswaList.map((s) => [Number(s.id), s]));
-
-  const perTim = {};
-  KODE_TIM.forEach((kode) => {
-    perTim[kode] = { tim: kode, anggota: 0, benarCount: 0, waktuTercepatMs: Infinity };
-  });
-
-  hasilSiswa.forEach((j) => {
-    const sw = siswaMap.get(Number(j.siswa_id));
-    const kode = sw?.tim_default || 'A';
-    if (!perTim[kode]) return;
-    perTim[kode].anggota += 1;
-    if (j.benar) {
-      perTim[kode].benarCount += 1;
-      perTim[kode].waktuTercepatMs = Math.min(perTim[kode].waktuTercepatMs, j.waktu_ms);
-    }
-  });
-
-  const ringkasanTim = KODE_TIM.map((kode) => {
-    const t = perTim[kode];
-    const benar = t.anggota > 0 && t.benarCount >= Math.ceil(t.anggota / 2);
-    const waktu_ms = Number.isFinite(t.waktuTercepatMs) ? t.waktuTercepatMs : 99999;
-    return { tim: kode, anggota: t.anggota, benar, waktu_ms };
-  });
-
-  return { ringkasanTim, hasilSiswa };
 }
 
 // Hook cache simulasi per soalId agar tidak pernah berubah saat render ulang
