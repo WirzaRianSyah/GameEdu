@@ -59,6 +59,21 @@ Warna tim (tidak boleh diubah, dipakai web & mobile):
 
 ---
 
+## Kesehatan Server
+
+### GET /api/health
+
+Tanpa token. Memeriksa API dan koneksi MySQL.
+
+Berhasil (200):
+```json
+{ "data": { "status": "ok" }, "pesan": "API dan MySQL terhubung" }
+```
+
+> Server realtime Socket.io berjalan di alamat & port yang sama dengan API. Daftar event ada di [EVENTS.md](EVENTS.md).
+
+---
+
 ## Auth & Pairing Smartboard
 
 ### POST /api/auth/login

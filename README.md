@@ -35,7 +35,7 @@ Final Project Pemrograman Web II — Universitas Nurul Huda.
    npm run dev
    ```
    Cek kesehatan server: `http://localhost:3000/api/health`
-   Saat server menyala, terminal juga menampilkan alamat IP Wi-Fi/LAN laptop (misal `Dari HP: http://192.168.1.10:3000/api`) untuk pengujian dari HP siswa.
+   Saat server menyala, terminal juga menampilkan alamat IP Wi-Fi/LAN laptop (misal `Dari HP: API http://192.168.1.13:3000/api | halaman siswa http://192.168.1.13:5173/main`) untuk pengujian dari HP siswa. Socket.io berjalan di port yang sama (3000).
 
    **Membuka Port 3000 di Windows Defender Firewall (Jaringan Private):**
    1. Buka **Windows Defender Firewall with Advanced Security** (`wf.msc`).
@@ -71,9 +71,33 @@ Final Project Pemrograman Web II — Universitas Nurul Huda.
    - HP siswa: scan QR → masuk dengan kode kelas + NIS (contoh `KLS-7Q2` / `20261001`) → **Gabung**. Untuk uji di satu laptop, pakai jendela incognito / profil browser berbeda per siswa agar token terpisah.
 
 ## Akun Login Contoh (Seed)
+
+**Guru** (`/login`):
+
 | Email | Password |
 | --- | --- |
 | `guru@dolan.sch.id` | `password123` |
+
+**Siswa** (`/main` atau `POST /api/mobile/masuk`) — masuk dengan kode kelas + NIS:
+
+| Kelas | Kode kelas | NIS | Contoh siswa |
+| --- | --- | --- | --- |
+| XI IPA 2 | `KLS-7Q2` | `20261001` – `20261010` | `20261001` Rara Anggraini (Komering), `20261002` Bima Saputra (Ogan), `20261003` Citra Lestari (Lematang), `20261004` Dimas Pratama (Musi) |
+| XI IPA 3 | `KLS-8M4` | `20261011` – `20261020` | `20261011` Karina Putri (Komering) |
+
+Sesi contoh di seed: kode room `482913` (Speed Clash, terjadwal, kelas XI IPA 2) dan `739204` (sudah selesai, untuk contoh Laporan).
+
+## Mode Realtime vs Mode Demo
+
+| | Realtime (default) | Mode demo |
+| --- | --- | --- |
+| Label di bar atas smartboard | **LIVE — jawaban dari HP siswa** | **MODE DEMO — jawaban siswa disimulasikan** |
+| Pemain di lobi | Siswa yang benar-benar bergabung dari HP (`/main` atau aplikasi mobile) | Semua siswa kelas (simulasi) |
+| Jawaban | Dikirim HP lewat Socket.io; waktu & poin dihitung server | Disimulasikan di browser ([useSimulasiJawaban.js](web/src/hooks/useSimulasiJawaban.js)) |
+| Rebut Sawah | Kapten tim tercepat memilih petak di HP; guru boleh memilih setelah 15 detik | Guru memilih petak di smartboard |
+| Simpan hasil | Otomatis oleh server saat `game:end` | `POST /api/sesi/:id/hasil` dari smartboard |
+
+Cara memakai: guru membuka `/arena/beranda` → **Mainkan** (status sesi menjadi `berlangsung`). Di lobi, pilih tombol **📱 Realtime (HP siswa)** atau **🎭 Mode demo**, lalu **Mulai permainan** (atau `Spasi`). Mode hanya bisa diganti di lobi. Kedua mode menyimpan hasil ke database sehingga muncul di **Laporan**.
 
 ## Daftar Rute Web
 | Rute | Halaman | Keterangan |
@@ -117,6 +141,7 @@ Final Project Pemrograman Web II — Universitas Nurul Huda.
 ## Dokumentasi
 - [docs/API.md](docs/API.md) — Daftar lengkap endpoint REST API, format respons, contoh body, dan autentikasi.
 - [docs/EVENTS.md](docs/EVENTS.md) — Kontrak event realtime Socket.io untuk integrasi aplikasi HP siswa.
+- [docs/dolan.postman_collection.json](docs/dolan.postman_collection.json) — Koleksi Postman semua endpoint REST (impor ke Postman, isi variabel `baseUrl`).
 
 ## Anggota Kelompok
 | Nama | NIM | Peran |
