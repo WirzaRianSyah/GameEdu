@@ -33,6 +33,16 @@ Final Project Pemrograman Web II — Universitas Nurul Huda.
    npm run dev
    ```
    Cek kesehatan server: `http://localhost:3000/api/health`
+   Saat server menyala, terminal juga menampilkan alamat IP Wi-Fi/LAN laptop (misal `Dari HP: http://192.168.1.10:3000/api`) untuk pengujian dari HP siswa.
+
+   **Membuka Port 3000 di Windows Defender Firewall (Jaringan Private):**
+   1. Buka **Windows Defender Firewall with Advanced Security** (`wf.msc`).
+   2. Pilih **Inbound Rules → New Rule… → Port → TCP → Specific local ports: `3000`**.
+   3. Pilih **Allow the connection**, centang **Private** (hapus centang Public jika tidak diperlukan), lalu beri nama aturan `DOLAN API 3000`.
+   4. Atau jalankan PowerShell (Run as Administrator):
+      ```powershell
+      New-NetFirewallRule -DisplayName "DOLAN API 3000" -Direction Inbound -Protocol TCP -LocalPort 3000 -Action Allow -Profile Private
+      ```
 
 3. **Web Guru & Smartboard (terminal 2, port 5173)**
    ```powershell

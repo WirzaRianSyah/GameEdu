@@ -673,6 +673,258 @@ Gagal (404):
 
 ---
 
+## Mobile Siswa
+
+### Cara memakai token siswa
+
+Selain `POST /api/mobile/masuk`, semua endpoint `/api/mobile/*` wajib mengirim header:
+
+```http
+Authorization: Bearer <tokenSiswa>
+```
+
+Token siswa berisi `{ siswa_id, kelas_id, peran: "siswa" }` (berlaku 30 hari). Token guru atau smartboard ditolak (`401`) di endpoint `/api/mobile/*`, dan sebaliknya token siswa ditolak (`403`) di endpoint guru/smartboard.
+
+### POST /api/mobile/masuk
+
+Masuk siswa menggunakan kode kelas dan NIS.
+
+Body:
+```json
+{ "kodeKelas": "KLS-7Q2", "nis": "20261001" }
+```
+
+Berhasil (200):
+```json
+{
+  "data": {
+    "token": "eyJhbGciOiJIUzI1NiIs...",
+    "siswa": {
+      "id": 1,
+      "nama": "Rara Anggraini",
+      "nis": "20261001",
+      "kelas": "XI IPA 2",
+      "kelas_id": 1,
+      "tim": "A",
+      "tim_nama": "Komering",
+      "tim_warna": { "bg": "#A5B4FC", "fg": "#1E1B4B" }
+    }
+  },
+  "pesan": "Berhasil masuk"
+}
+```
+
+Gagal (404):
+```json
+{ "data": null, "pesan": "Kode kelas atau NIS tidak ditemukan" }
+```
+
+### GET /api/mobile/beranda
+
+Mengambil sesi berlangsung di kelas siswa, statistik XP/level/akurasi, dan 3 latihan terakhir.
+
+Berhasil (200):
+```json
+{
+  "data": {
+    "sesi_berlangsung": [
+      { "id": 1, "nama": "Speed Clash Barisan XI IPA 2", "template": "speed_clash", "kode_room": "482913" }
+    ],
+    "statistik": {
+      "xp": 1827,
+      "level": 4,
+      "akurasi": 50,
+      "jumlah_sesi": 1,
+      "jumlah_latihan": 0
+    },
+    "latihan_terakhir": []
+  },
+  "pesan": "Data beranda siswa berhasil diambil"
+}
+```
+
+Gagal (401):
+```json
+{ "data": null, "pesan": "Silakan login dulu" }
+```
+
+### POST /api/mobile/sesi/gabung
+
+Mendaftarkan siswa ke sesi game kelasnya menggunakan kode room tanpa membuat baris peserta dobel.
+
+Body:
+```json
+{ "kodeRoom": "482913" }
+```
+
+Berhasil (200):
+```json
+{
+  "data": {
+    "id": 1,
+    "nama": "Speed Clash Barisan XI IPA 2",
+    "template": "speed_clash",
+    "mode": "arena",
+    "kode_room": "482913",
+    "status": "terjadwal",
+    "kuis_id": 1,
+    "kelas_id": 1,
+    "kuis_judul": "Bab 3 · Barisan dan Deret",
+    "kelas_nama": "XI IPA 2",
+    "jumlah_soal": 4,
+    "tim": "A"
+  },
+  "pesan": "Berhasil bergabung ke sesi"
+}
+```
+
+Gagal (404 / 409):
+```json
+{ "data": null, "pesan": "Sesi tidak ditemukan di kelas kamu" }
+```
+
+### GET /api/mobile/latihan
+
+Menampilkan daftar kuis berstatus `siap` milik guru kelas siswa beserta skor terbaik siswa.
+
+Berhasil (200):
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "judul": "Bab 3 · Barisan dan Deret",
+      "mapel": "Matematika",
+      "bab": "Bab 3 · Barisan dan deret",
+      "jumlah_soal": 4,
+      "skor_terbaik": 100
+    }
+  ],
+  "pesan": "Daftar latihan berhasil diambil"
+}
+```
+
+Gagal (401):
+```json
+{ "data": null, "pesan": "Token tidak valid untuk akses siswa" }
+```
+
+### POST /api/mobile/latihan/:kuisId/mulai
+
+Memulai percobaan latihan baru dan mengirim daftar soal beserta opsi tanpa `is_kunci`.
+
+Berhasil (201):
+```json
+{
+  "data": {
+    "percobaan_id": 1,
+    "kuis_id": 1,
+    "soal": [
+      {
+        "id": 1,
+        "kuis_id": 1,
+        "tipe": "pg",
+        "teks": "Suku ke-5 barisan aritmetika 3, 7, 11, 15, ... adalah?",
+        "bloom": "C2",
+        "kesulitan": "mudah",
+        "durasi_detik": 20,
+        "opsi": [
+          { "id": 1, "soal_id": 1, "huruf": "A", "teks": "15" },
+          { "id": 2, "soal_id": 1, "huruf": "B", "teks": "19" }
+        ]
+      }
+    ]
+  },
+  "pesan": "Latihan dimulai"
+}
+```
+
+Gagal (404):
+```json
+{ "data": null, "pesan": "Kuis tidak ditemukan" }
+```
+
+### POST /api/mobile/latihan/percobaan/:id/jawab
+
+Mengirim jawaban satu soal latihan untuk dinilai server dan memperoleh kunci serta pembahasannya.
+
+Body:
+```json
+{ "soalId": 1, "opsiId": 2, "yakin": "yakin", "waktuMs": 4500 }
+```
+
+Berhasil (200):
+```json
+{
+  "data": {
+    "benar": true,
+    "kunci": "B",
+    "pembahasan": "a = 3, b = 4. U5 = 3 + (5 - 1) x 4 = 19"
+  },
+  "pesan": "Jawaban benar"
+}
+```
+
+Gagal (409):
+```json
+{ "data": null, "pesan": "Soal ini sudah dijawab" }
+```
+
+### GET /api/mobile/latihan/percobaan/:id/hasil
+
+Menampilkan nilai akhir, akurasi per level Bloom, nomor soal salah, dan menyimpan skor saat pertama kali dibuka.
+
+Berhasil (200):
+```json
+{
+  "data": {
+    "percobaan_id": 1,
+    "kuis_id": 1,
+    "nilai": 75,
+    "jumlah_benar": 3,
+    "jumlah_soal": 4,
+    "bloom": [
+      { "bloom": "C2", "persen_benar": 100, "jumlah_jawaban": 1 }
+    ],
+    "nomor_salah": [4],
+    "yakin_tapi_salah": 0
+  },
+  "pesan": "Hasil latihan berhasil diambil"
+}
+```
+
+Gagal (404):
+```json
+{ "data": null, "pesan": "Percobaan latihan tidak ditemukan" }
+```
+
+### GET /api/mobile/peringkat
+
+Menampilkan peringkat siswa dan tim A–D di kelas siswa berdasarkan `periode=minggu` atau `periode=semua`.
+
+Berhasil (200):
+```json
+{
+  "data": {
+    "periode": "semua",
+    "siswa": [
+      { "peringkat": 1, "siswa_id": 4, "nama": "Dimas Pratama", "nis": "20261004", "tim": "D", "poin": 2839, "adalah_saya": false }
+    ],
+    "tim": [
+      { "tim": "B", "nama": "Ogan", "warna": { "bg": "#FDBA74", "fg": "#431407" }, "poin": 6479, "anggota": 3 }
+    ]
+  },
+  "pesan": "Peringkat kelas berhasil diambil"
+}
+```
+
+Gagal (401):
+```json
+{ "data": null, "pesan": "Silakan login dulu" }
+```
+
+---
+
 ## Riwayat perubahan
 
 | Tanggal | Endpoint | Perubahan |
@@ -681,3 +933,4 @@ Gagal (404):
 | 2026-12-10 | `/api/sesi`, `/api/auth/pairing` | Endpoint sesi game & pairing smartboard dibuat |
 | 2026-12-10 | semua | Waktu dikirim sebagai teks `YYYY-MM-DD HH:mm:ss` (`dateStrings` di `db.js`) |
 | 2026-12-21 | `/api/auth/login`, `/api/guru/*`, `/api/sesi/*`, `/api/laporan/*`, `/api/soal`, `/api/kelas/:id/siswa` | Auth JWT (`authGuru`), profil & password guru, soal `bs`/`isian`, statistik siswa + `decimalNumbers`, endpoint smartboard (`kode`, `petak`, `hasil`), laporan kelas & sesi, dan pembaruan error handler |
+| 2026-12-25 | `/api/mobile/*` | Endpoint aplikasi mobile siswa (`authSiswa`, masuk, beranda, gabung sesi, latihan mandiri, peringkat) |
