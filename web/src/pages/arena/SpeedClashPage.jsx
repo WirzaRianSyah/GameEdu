@@ -383,7 +383,8 @@ export default function SpeedClashPage() {
             <div className="flex items-center gap-5">
               <div className="text-right">
                 <div className="text-[24px] font-extrabold text-teal-300 tabular-nums">
-                  {sudahJawab} / {pesertaAktif.length} sudah menjawab
+                  {sudahJawab} /{' '}
+                  {fase === 'buka_jawaban' ? hasilSoalIni.length : pesertaAktif.length} sudah menjawab
                 </div>
                 {fase === 'buka_jawaban' && (
                   <div className="text-[24px] font-bold text-emerald-300">
@@ -435,13 +436,14 @@ export default function SpeedClashPage() {
                     <div className="text-4xl font-black text-white">{kunciIsian}</div>
                   </div>
                 ) : (
-                  <div className="space-y-2 overflow-y-auto pr-1">
+                  <div className="space-y-2 overflow-y-auto overflow-x-hidden p-1">
                     {(soalAktif.opsi || []).map((o) => (
                       <OptionTile
                         key={o.id}
                         huruf={o.huruf}
                         teks={o.teks}
                         terungkap
+                        padat
                         isKunci={Boolean(o.is_kunci)}
                         jumlahPemilih={pemilihPerOpsi.get(o.id) || 0}
                         totalPemilih={hasilSoalIni.length}

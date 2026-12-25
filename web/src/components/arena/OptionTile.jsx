@@ -37,6 +37,7 @@ export default function OptionTile({
   isKunci = false,
   jumlahPemilih = 0,
   totalPemilih = 0,
+  padat = false,
 }) {
   const gaya = GAYA_OPSI[huruf] || GAYA_OPSI.A;
   const persen =
@@ -48,36 +49,42 @@ export default function OptionTile({
 
   return (
     <div
-      className={`relative rounded-2xl border-2 px-6 py-4 flex flex-col justify-between gap-2 transition-all duration-300 overflow-hidden ${
-        gaya.bg
-      } ${
+      className={`relative rounded-2xl border-2 flex flex-col justify-between transition-all duration-300 overflow-hidden ${
+        padat ? 'px-4 py-2.5 gap-1.5' : 'px-6 py-4 gap-2'
+      } ${gaya.bg} ${
         sorotBenar
-          ? 'border-white ring-4 ring-emerald-300 scale-[1.02] shadow-2xl'
+          ? 'border-white ring-4 ring-emerald-300 shadow-2xl'
           : redupSalah
           ? `${gaya.border} opacity-45`
           : `${gaya.border} shadow-lg`
       }`}
     >
-      <div className="relative z-10 flex items-center gap-4">
+      <div className="relative z-10 flex items-center gap-3">
         <span
-          className="w-12 h-12 shrink-0 rounded-xl bg-black/25 flex items-center justify-center text-3xl font-black"
+          className={`shrink-0 rounded-xl bg-black/25 flex items-center justify-center font-black ${
+            padat ? 'w-10 h-10 text-2xl' : 'w-12 h-12 text-3xl'
+          }`}
           aria-label={`${gaya.namaBentuk} ${huruf}`}
         >
           {gaya.bentuk}
         </span>
-        <span className="text-[28px] font-extrabold shrink-0">{huruf}.</span>
-        <span className="text-[26px] font-bold leading-snug flex-1 break-words">{teks}</span>
+        <span className={`${padat ? 'text-[24px]' : 'text-[28px]'} font-extrabold shrink-0`}>
+          {huruf}.
+        </span>
+        <span className={`${padat ? 'text-[24px]' : 'text-[26px]'} font-bold leading-snug flex-1 break-words`}>
+          {teks}
+        </span>
 
         {sorotBenar && (
-          <span className="shrink-0 px-3 py-1 rounded-xl bg-white text-emerald-800 text-[24px] font-black">
+          <span className="shrink-0 px-3 py-0.5 rounded-xl bg-white text-emerald-800 text-[24px] font-black">
             ✓ BENAR
           </span>
         )}
       </div>
 
       {terungkap && (
-        <div className="relative z-10 flex items-center gap-3 mt-1">
-          <div className="flex-1 h-3 rounded-full bg-black/25 overflow-hidden">
+        <div className="relative z-10 flex items-center gap-3 mt-0.5">
+          <div className="flex-1 h-2.5 rounded-full bg-black/25 overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-500 ${gaya.bar}`}
               style={{ width: `${persen}%` }}

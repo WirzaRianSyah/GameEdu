@@ -366,7 +366,7 @@ export default function RebutSawahPage() {
       {(fase === 'soal' || fase === 'buka_jawaban' || fase === 'pilih_petak') && soalAktif && (
         <div className="flex-1 grid grid-cols-12 gap-5 min-h-0">
           {/* Kolom kiri: Soal / Hasil Tim / Instruksi Pilih Petak */}
-          <div className="col-span-6 flex flex-col justify-between gap-4 min-h-0">
+          <div className="col-span-5 flex flex-col justify-between gap-4 min-h-0">
             <div className="flex items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-2.5">
                 <span className="px-4 py-1.5 rounded-xl bg-indigo-600 text-white text-[24px] font-black">
@@ -498,19 +498,25 @@ export default function RebutSawahPage() {
           </div>
 
           {/* Kolom kanan: Skor Tim & Papan 5x5 */}
-          <div className="col-span-6 flex flex-col gap-3 min-h-0">
-            <div className="grid grid-cols-4 gap-2 shrink-0">
-              {skorTim.map((t) => (
-                <div
-                  key={t.tim}
-                  className="rounded-2xl bg-slate-900 border border-slate-700 px-3 py-2 flex flex-col items-center"
-                >
-                  <TeamBadge tim={t.tim} ukuran="kecil" />
-                  <span className="text-[26px] font-black text-white tabular-nums mt-1">
-                    {t.nilai}
-                  </span>
-                </div>
-              ))}
+          <div className="col-span-7 flex flex-col gap-3 min-h-0">
+            <div className="grid grid-cols-4 gap-2.5 shrink-0">
+              {skorTim.map((t) => {
+                const info = infoTim(t.tim);
+                return (
+                  <div
+                    key={t.tim}
+                    className="rounded-2xl px-3 py-2 flex flex-col items-center shadow-sm"
+                    style={{ backgroundColor: info.bg, color: info.fg }}
+                  >
+                    <span className="text-[24px] font-extrabold leading-tight truncate max-w-full">
+                      {info.ikon} {info.nama}
+                    </span>
+                    <span className="text-[26px] font-black tabular-nums leading-tight">
+                      {t.nilai}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
 
             <div className="flex-1 min-h-0 bg-slate-900/90 border border-slate-700 rounded-3xl p-4">

@@ -16,7 +16,7 @@ export default function SawahPlot({ petak, bisaDipilih = false, sedangSimpan = f
           ? { backgroundColor: tim.bg, color: tim.fg, borderColor: '#ffffff' }
           : undefined
       }
-      className={`relative rounded-2xl border-2 flex flex-col items-center justify-center p-2 transition-all duration-500 ${
+      className={`relative rounded-2xl border-2 flex flex-col items-center justify-center p-1.5 transition-all duration-500 ${
         dimiliki
           ? 'shadow-lg scale-[1.02]'
           : bisaDipilih
@@ -26,12 +26,15 @@ export default function SawahPlot({ petak, bisaDipilih = false, sedangSimpan = f
           : 'bg-slate-800/80 border-slate-700 text-slate-200'
       }`}
     >
-      <span className="text-[26px] font-black leading-none tabular-nums">
+      <span className="text-[24px] font-black leading-none tabular-nums">
         {bintang ? '★ ' : ''}
         {petak.nilai}
       </span>
-      <span className="text-[24px] font-bold leading-none mt-1">
-        {dimiliki ? `${tim.ikon} ${tim.nama}` : bisaDipilih ? 'Pilih' : '·'}
+      <span
+        title={dimiliki ? `${tim.nama} (${petak.nilai})` : undefined}
+        className="text-[24px] font-bold leading-tight mt-0.5 truncate max-w-full"
+      >
+        {dimiliki ? `${tim.ikon} ${tim.kode}` : bisaDipilih ? 'Pilih' : '·'}
       </span>
     </button>
   );
