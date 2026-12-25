@@ -5,13 +5,15 @@ Final Project Pemrograman Web II — Universitas Nurul Huda.
 
 ## Fitur Utama
 - **Web Guru (`/guru/*`):** autentikasi JWT, Beranda statistik, Bank Soal (CRUD kuis & soal `pg`/`bs`/`isian`, filter Bloom/tipe/kesulitan), Manajemen Sesi Game (`Speed Clash` & `Rebut Sawah`, duplikat, jadwal), Kelas & Siswa (CRUD, bagi tim acak, impor CSV, salin kode gabung), Laporan (akurasi per level Bloom, indikasi miskonsepsi, peringkat peserta dengan KKM, sebaran nilai, klasemen tim, petak sawah, unduh CSV & cetak), serta Pengaturan profil, password, preferensi lokal, dan pairing smartboard.
-- **Smartboard (`/arena/*`):** layar penuh rasio 16:9 berlatar gelap, kontras tinggi, teks besar (minimal 24px), dukungan layar penuh (`F`) dan navigasi keyboard (`Spasi`), pairing kode `XXX-XXX` (atau pakai akun guru di browser yang sama), **Speed Clash** (lobi, soal, buka jawaban + bar pemilih + pembahasan, eliminasi & revival tiap 3 soal di mode arena, podium), dan **Rebut Sawah** (papan 5×5 interaktif dengan persistensi API saat refresh).
+- **Smartboard (`/arena/*`):** layar penuh rasio 16:9 berlatar gelap, kontras tinggi, teks besar (minimal 24px), dukungan layar penuh (`F`) dan navigasi keyboard (`Spasi`), pairing kode `XXX-XXX` (atau pakai akun guru di browser yang sama), **Speed Clash** (lobi, soal, buka jawaban + bar pemilih + pembahasan, eliminasi & revival tiap 3 soal di mode arena, podium), dan **Rebut Sawah** (papan 5×5, kapten tim tercepat memilih petak dari HP, guru boleh memilih setelah 15 detik).
+- **Permainan realtime (Socket.io):** lobi menampilkan siswa yang benar-benar bergabung + kode room + QR code halaman siswa. Soal dikirim ke HP tanpa kunci, waktu jawab & poin dihitung server, hasil disimpan otomatis saat permainan selesai. Smartboard/HP yang refresh langsung mendapat state terakhir. Daftar event: [docs/EVENTS.md](docs/EVENTS.md).
+- **Halaman uji siswa (`/main/*`):** tampilan HP lewat browser untuk menguji permainan sebelum aplikasi mobile resmi jadi — masuk (kode kelas + NIS), beranda (tim, XP & level, sesi berlangsung), menjawab di room, latihan mandiri (dengan tingkat keyakinan), dan peringkat. *Versi uji web — aplikasi resmi dibuat tim Pemrograman Mobile.*
 
-> **Catatan Mode Demo:** Karena aplikasi HP siswa dan server Socket.io belum digabungkan, layar smartboard saat ini berjalan dalam **Mode Demo** — jawaban siswa disimulasikan secara deterministik di [useSimulasiJawaban.js](web/src/hooks/useSimulasiJawaban.js) dan label `"Mode demo — jawaban siswa disimulasikan"` selalu ditampilkan di bagian atas panggung.
+> **Mode demo:** tombol **Mode demo** di lobi smartboard tetap tersedia untuk presentasi tanpa HP — jawaban siswa disimulasikan di [useSimulasiJawaban.js](web/src/hooks/useSimulasiJawaban.js). Label di bar atas selalu menunjukkan mode yang aktif: **"LIVE — jawaban dari HP siswa"** atau **"MODE DEMO — jawaban siswa disimulasikan"**.
 
 ## Teknologi
-- **Backend (`api/`):** Node.js (ESM), Express 4, MySQL 8 (`mysql2`), JWT (`jsonwebtoken`), `bcryptjs`
-- **Frontend (`web/`):** React 19, Vite 8, React Router 7, Tailwind CSS 4
+- **Backend (`api/`):** Node.js (ESM), Express 4, Socket.io 4, MySQL 8 (`mysql2`), JWT (`jsonwebtoken`), `bcryptjs`
+- **Frontend (`web/`):** React 19, Vite 8, React Router 7, Tailwind CSS 4, `socket.io-client`, `qrcode.react`
 
 ## Cara Menjalankan
 
@@ -54,6 +56,20 @@ Final Project Pemrograman Web II — Universitas Nurul Huda.
    ```
    Akses: `http://localhost:5173`
 
+4. **Uji permainan realtime dari HP (Wi-Fi yang sama)**
+   - Vite sudah dijalankan dengan host terbuka (`server.host = true` di `web/vite.config.js`), jadi terminal `npm run dev` menampilkan alamat `Network: http://<IP laptop>:5173/`.
+   - Isi `web/.env` dengan IP Wi-Fi laptop lalu jalankan ulang `npm run dev`:
+     ```
+     VITE_API_URL=http://192.168.1.13:3000
+     ```
+     (Kalau `VITE_API_URL` dikosongkan, web otomatis memakai `http://<alamat yang dibuka>:3000`.) IP laptop terlihat di terminal API (`Dari HP: …`) atau lewat `ipconfig` (bagian *Wireless LAN adapter Wi-Fi*).
+   - Buka juga port **5173** di firewall (Private), sama seperti port 3000:
+     ```powershell
+     New-NetFirewallRule -DisplayName "DOLAN Web 5173" -Direction Inbound -Protocol TCP -LocalPort 5173 -Action Allow -Profile Private
+     ```
+   - Smartboard: buka sesi dari `/arena/beranda` → lobi menampilkan kode room dan QR code `http://<IP laptop>:5173/main`. Kalau IP di QR salah (mis. adapter VirtualBox/VMware), isi `IP_LAN=192.168.1.13` di `api/.env`.
+   - HP siswa: scan QR → masuk dengan kode kelas + NIS (contoh `KLS-7Q2` / `20261001`) → **Gabung**. Untuk uji di satu laptop, pakai jendela incognito / profil browser berbeda per siswa agar token terpisah.
+
 ## Akun Login Contoh (Seed)
 | Email | Password |
 | --- | --- |
@@ -75,8 +91,14 @@ Final Project Pemrograman Web II — Universitas Nurul Huda.
 | `/guru/pengaturan` | Pengaturan | Profil, ganti password, preferensi lokal, pairing smartboard |
 | `/arena` | Login Pairing Smartboard | Kode pairing `XXX-XXX` / pakai akun guru |
 | `/arena/beranda` | Beranda Smartboard | Pilih sesi berlangsung atau terjadwal |
-| `/arena/speed/:kodeRoom` | Speed Clash | Smartboard Mode Demo Speed Clash |
-| `/arena/sawah/:kodeRoom` | Rebut Sawah | Smartboard Mode Demo papan 5×5 |
+| `/arena/speed/:kodeRoom` | Speed Clash | Smartboard Speed Clash realtime (atau mode demo) |
+| `/arena/sawah/:kodeRoom` | Rebut Sawah | Smartboard papan 5×5 realtime (atau mode demo) |
+| `/main` | Masuk Siswa (uji) | Kode kelas + NIS → `tokenSiswa` |
+| `/main/beranda` | Beranda Siswa (uji) | Tim, XP & level, sesi berlangsung, kode room manual |
+| `/main/room/:kodeRoom` | Room Siswa (uji) | Menjawab soal realtime, hasil, papan pilih petak kapten, peringkat akhir |
+| `/main/latihan` | Latihan (uji) | Daftar kuis latihan mandiri |
+| `/main/latihan/:kuisId` | Kerjakan Latihan (uji) | Soal satu per satu + tingkat yakin + pembahasan + hasil per Bloom |
+| `/main/peringkat` | Peringkat (uji) | Peringkat siswa & tim (minggu ini / semua) |
 
 ## Cara Menghubungkan Smartboard
 1. Buka `http://localhost:5173/arena` di layar/tab smartboard — kode pairing acak format `XXX-XXX` akan tampil.
