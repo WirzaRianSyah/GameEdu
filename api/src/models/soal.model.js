@@ -1,6 +1,7 @@
 import pool from '../config/db.js';
 
 const TIPE_VALID = ['pg', 'bs', 'isian'];
+const HURUF_URUT = ['A', 'B', 'C', 'D'];
 
 async function lampirkanOpsi(daftarSoal) {
   if (!Array.isArray(daftarSoal) || daftarSoal.length === 0) return [];
@@ -25,16 +26,57 @@ async function lampirkanOpsi(daftarSoal) {
   }));
 }
 
-export async function ambilSemuaSoal(kuisId = null) {
+// Normalisasi opsi sesuai tipe soal:
+// - pg: opsi A-D sesuai input
+// - bs: selalu disimpan sebagai A "Benar" dan B "Salah"
+// - isian: jawaban benar disimpan sebagai opsi A dengan is_kunci true
+function susunBarisOpsi(soalId, tipe, opsi = []) {
+  const daftar = Array.isArray(opsi) ? opsi : [];
+  if (daftar.length === 0) return [];
+
+  if (tipe === 'bs') {
+    const kunciItem = daftar.find((o) => Boolean(o.is_kunci ?? o.kunci));
+    const hurufKunci = String(kunciItem?.huruf || '').toUpperCase();
+    const teksKunci = String(kunciItem?.teks || '').trim().toLowerCase();
+    const benarAdalahKunci = hurufKunci ? hurufKunci === 'A' : teksKunci !== 'salah';
+    return [
+      [soalId, 'A', 'Benar', benarAdalahKunci],
+      [soalId, 'B', 'Salah', !benarAdalahKunci],
+    ];
+  }
+
+  if (tipe === 'isian') {
+    const kunciItem = daftar.find((o) => Boolean(o.is_kunci ?? o.kunci)) || daftar[0];
+    return [[soalId, 'A', String(kunciItem.teks ?? '').trim(), true]];
+  }
+
+  return daftar.map((item, idx) => [
+    soalId,
+    String(item.huruf || HURUF_URUT[idx] || 'A').toUpperCase(),
+    String(item.teks ?? '').trim(),
+    Boolean(item.is_kunci ?? item.kunci),
+  ]);
+}
+
+export async function ambilSemuaSoal(kuisId = null, guruId = null) {
   let rows;
   if (kuisId !== null && kuisId !== undefined && kuisId !== '') {
     const [filtered] = await pool.query(
-      'SELECT * FROM soal WHERE kuis_id = ? ORDER BY id ASC',
-      [Number(kuisId)]
+      `SELECT s.* FROM soal s
+       JOIN kuis k ON k.id = s.kuis_id
+       WHERE s.kuis_id = ? AND (? IS NULL OR k.guru_id = ?)
+       ORDER BY s.id ASC`,
+      [Number(kuisId), guruId, guruId]
     );
     rows = filtered;
   } else {
-    const [all] = await pool.query('SELECT * FROM soal ORDER BY id ASC');
+    const [all] = await pool.query(
+      `SELECT s.* FROM soal s
+       JOIN kuis k ON k.id = s.kuis_id
+       WHERE (? IS NULL OR k.guru_id = ?)
+       ORDER BY s.id ASC`,
+      [guruId, guruId]
+    );
     rows = all;
   }
 
@@ -76,14 +118,9 @@ export async function simpanSoal(data) {
     );
 
     const soalId = soalRes.insertId;
-
-    if (tipeNormal === 'pg' && Array.isArray(opsi) && opsi.length > 0) {
-      for (const item of opsi) {
-        await conn.query(
-          'INSERT INTO opsi (soal_id, huruf, teks, is_kunci) VALUES (?, ?, ?, ?)',
-          [soalId, item.huruf, item.teks, Boolean(item.is_kunci ?? item.kunci)]
-        );
-      }
+    const barisOpsi = susunBarisOpsi(soalId, tipeNormal, opsi);
+    if (barisOpsi.length > 0) {
+      await conn.query('INSERT INTO opsi (soal_id, huruf, teks, is_kunci) VALUES ?', [barisOpsi]);
     }
 
     await conn.commit();
@@ -130,18 +167,23 @@ export async function ubahSoal(id, data) {
            durasi_detik = COALESCE(?, durasi_detik),
            pembahasan = COALESCE(?, pembahasan)
        WHERE id = ?`,
-      [kuis_id, tipe, teks, bloom, kesulitan, durasi_detik, pembahasan, id]
+      [
+        kuis_id ?? null,
+        tipe ?? null,
+        teks ?? null,
+        bloom ?? null,
+        kesulitan ?? null,
+        durasi_detik ?? null,
+        pembahasan ?? null,
+        id,
+      ]
     );
 
     if (Array.isArray(opsi)) {
       await conn.query('DELETE FROM opsi WHERE soal_id = ?', [id]);
-      if (tipeBerikutnya === 'pg' && opsi.length > 0) {
-        for (const item of opsi) {
-          await conn.query(
-            'INSERT INTO opsi (soal_id, huruf, teks, is_kunci) VALUES (?, ?, ?, ?)',
-            [id, item.huruf, item.teks, Boolean(item.is_kunci ?? item.kunci)]
-          );
-        }
+      const barisOpsi = susunBarisOpsi(id, tipeBerikutnya, opsi);
+      if (barisOpsi.length > 0) {
+        await conn.query('INSERT INTO opsi (soal_id, huruf, teks, is_kunci) VALUES ?', [barisOpsi]);
       }
     }
 

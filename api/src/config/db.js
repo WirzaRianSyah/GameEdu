@@ -11,7 +11,8 @@ const pool = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
-  dateStrings: true, // DATETIME dikirim sebagai "2026-12-11 08:00:00", bukan format UTC
+  decimalNumbers: true, // SUM/AVG/ROUND dikirim sebagai angka, bukan string
+  dateStrings: true, // DATETIME dikirim sebagai "YYYY-MM-DD HH:mm:ss", bukan format UTC
 });
 
 export default pool;

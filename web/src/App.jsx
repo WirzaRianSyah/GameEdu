@@ -1,155 +1,115 @@
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import { PengaturanProvider } from './context/PengaturanContext';
+import RuteGuru from './components/RuteGuru';
+import RuteArena from './components/RuteArena';
+import GuruLayout from './layouts/GuruLayout';
+import LoginPage from './pages/guru/LoginPage';
+import Dashboard from './pages/guru/Dashboard';
+import BankSoal from './pages/guru/BankSoal';
+import TambahSoal from './pages/guru/TambahSoal';
+import SesiGame from './pages/guru/SesiGame';
+import BuatSesi from './pages/guru/BuatSesi';
+import KelasSiswa from './pages/guru/Kelas & siswa';
+import Laporan from './pages/guru/Laporan';
+import Pengaturan from './pages/guru/Pengaturan';
+import ArenaLoginPage from './pages/arena/ArenaLoginPage';
+import ArenaBerandaPage from './pages/arena/ArenaBerandaPage';
+import SpeedClashPage from './pages/arena/SpeedClashPage';
+import RebutSawahPage from './pages/arena/RebutSawahPage';
+import RuteSiswa from './components/RuteSiswa';
+import MainMasukPage from './pages/main/MainMasukPage';
+import MainBerandaPage from './pages/main/MainBerandaPage';
+import MainRoomPage from './pages/main/MainRoomPage';
+import MainLatihanPage from './pages/main/MainLatihanPage';
+import MainLatihanKerjaPage from './pages/main/MainLatihanKerjaPage';
+import MainPeringkatPage from './pages/main/MainPeringkatPage';
 
-import { useState } from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-
-import GuruLayout from './layouts/GuruLayout'
-import Dashboard from './pages/guru/Dashboard'
-import BankSoal from './pages/guru/BankSoal'
-import TambahSoal from './pages/guru/TambahSoal'
-import SesiGame from './pages/guru/SesiGame.jsx'
-import BuatSesi from './pages/guru/BuatSesi'
-import KelasSiswa from './pages/guru/Kelas & siswa'
-import Laporan from './pages/guru/Laporan'
-import Pengaturan from './pages/guru/Pengaturan'
-import { PengaturanProvider } from './context/PengaturanContext'
-
-import { soalAwal, sesiAwal } from './data/dummy'
+const halamanSiswa = [
+  ['beranda', MainBerandaPage],
+  ['room/:kodeRoom', MainRoomPage],
+  ['latihan', MainLatihanPage],
+  ['latihan/:kuisId', MainLatihanKerjaPage],
+  ['peringkat', MainPeringkatPage],
+];
 
 export default function App() {
-  // Data bank soal
-  const [soal, setSoal] = useState(soalAwal)
-
-  // Data sesi game
-  const [sesi, setSesi] = useState(sesiAwal)
-
-  // Fungsi bank soal
-  const tambahSoal = (baru) =>
-    setSoal((lama) => [
-      { ...baru, id: Date.now() },
-      ...lama,
-    ])
-
-  const hapusSoal = (id) =>
-    setSoal((lama) => lama.filter((s) => s.id !== id))
-
-  // Fungsi sesi game
-  const buatSesi = (baru) =>
-    setSesi((lama) => [
-      { ...baru, id: Date.now() },
-      ...lama,
-    ])
-
-  const ubahSesi = (id, data) =>
-    setSesi((lama) =>
-      lama.map((s) =>
-        s.id === id ? { ...s, ...data } : s
-      )
-    )
-
-  const hapusSesi = (id) =>
-    setSesi((lama) => lama.filter((s) => s.id !== id))
-
-  const duplikatSesi = (asli) =>
-    setSesi((lama) => [
-      {
-        ...asli,
-        id: Date.now(),
-        nama: `${asli.nama} (salinan)`,
-        status: 'draft',
-        jadwal: '',
-        kode: Math.random().toString(36).slice(2, 8).toUpperCase(),
-      },
-      ...lama,
-    ])
-
-  const ubahStatusSesi = (id, status) =>
-    setSesi((lama) =>
-      lama.map((s) =>
-        s.id === id ? { ...s, status } : s
-      )
-    )
-
   return (
-    <PengaturanProvider>
-    <BrowserRouter>
-      <Routes>
+    <AuthProvider>
+      <PengaturanProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
 
-        <Route
-          path="/"
-          element={<Navigate to="/guru/dashboard" replace />}
-        />
+            {/* Rute Smartboard Arena */}
+            <Route path="/arena" element={<ArenaLoginPage />} />
+            <Route
+              path="/arena/beranda"
+              element={
+                <RuteArena>
+                  <ArenaBerandaPage />
+                </RuteArena>
+              }
+            />
+            <Route
+              path="/arena/speed/:kodeRoom"
+              element={
+                <RuteArena>
+                  <SpeedClashPage />
+                </RuteArena>
+              }
+            />
+            <Route
+              path="/arena/sawah/:kodeRoom"
+              element={
+                <RuteArena>
+                  <RebutSawahPage />
+                </RuteArena>
+              }
+            />
+            <Route path="/arena/*" element={<Navigate to="/arena" replace />} />
 
-        <Route path="/guru" element={<GuruLayout />}>
-
-          {/* Dashboard */}
-          <Route
-            path="dashboard"
-            element={<Dashboard soal={soal} sesi={sesi} />}
-          />
-
-          {/* Bank Soal */}
-          <Route
-            path="soal"
-            element={<BankSoal soal={soal} onHapus={hapusSoal} />}
-          />
-
-          <Route
-            path="soal/tambah"
-            element={<TambahSoal onSimpan={tambahSoal} />}
-          />
-
-          {/* Daftar Sesi Game */}
-          <Route
-            path="sesi"
-            element={
-              <SesiGame
-                sesi={sesi}
-                onHapus={hapusSesi}
-                onDuplikat={duplikatSesi}
-                onUbahStatus={ubahStatusSesi}
+            {/* Halaman uji siswa (dibuka di HP lewat browser) */}
+            <Route path="/main" element={<MainMasukPage />} />
+            {halamanSiswa.map(([jalur, Halaman]) => (
+              <Route
+                key={jalur}
+                path={`/main/${jalur}`}
+                element={
+                  <RuteSiswa>
+                    <Halaman />
+                  </RuteSiswa>
+                }
               />
-            }
-          />
+            ))}
+            <Route path="/main/*" element={<Navigate to="/main" replace />} />
 
-          {/* Buat Sesi Game */}
-          <Route
-            path="sesi/buat"
-            element={
-              <BuatSesi
-                sesi={sesi}
-                onBuat={buatSesi}
-                onUbah={ubahSesi}
-              />
-            }
-          />
+            <Route path="/" element={<Navigate to="/guru/dashboard" replace />} />
 
-          {/* Kelas & Siswa */}
-          <Route
-            path="kelas"
-            element={<KelasSiswa />}
-          />
+            <Route
+              path="/guru"
+              element={
+                <RuteGuru>
+                  <GuruLayout />
+                </RuteGuru>
+              }
+            >
+              <Route index element={<Navigate to="/guru/dashboard" replace />} />
+              <Route path="dashboard" element={<Dashboard />} />
+              <Route path="soal" element={<BankSoal />} />
+              <Route path="soal/tambah" element={<TambahSoal />} />
+              <Route path="soal/:id/edit" element={<TambahSoal />} />
+              <Route path="sesi" element={<SesiGame />} />
+              <Route path="sesi/buat" element={<BuatSesi />} />
+              <Route path="kelas" element={<KelasSiswa />} />
+              <Route path="laporan" element={<Laporan />} />
+              <Route path="pengaturan" element={<Pengaturan />} />
+            </Route>
 
-          {/* Laporan */}
-          <Route
-            path="laporan"
-            element={<Laporan sesi={sesi} />}
-          />
-
-          {/* Pengaturan */}
-          <Route
-            path="pengaturan"
-            element={<Pengaturan />}
-          />
-
-        </Route>
-
-        <Route
-          path="*"
-          element={<Navigate to="/guru/dashboard" replace />}
-        />
-
-      </Routes>
-    </BrowserRouter>
-    </PengaturanProvider>
-  )
+            <Route path="*" element={<Navigate to="/guru/dashboard" replace />} />
+          </Routes>
+        </BrowserRouter>
+      </PengaturanProvider>
+    </AuthProvider>
+  );
 }

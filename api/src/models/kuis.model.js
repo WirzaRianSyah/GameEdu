@@ -50,7 +50,7 @@ export async function buatKuis(data) {
     `INSERT INTO kuis (guru_id, judul, mapel, bab, kelas_sasaran, status)
      VALUES (?, ?, ?, ?, ?, ?)`,
     [
-      guru_id || 1,
+      guru_id,
       judul,
       mapel || 'Matematika',
       bab || judul,
@@ -71,7 +71,7 @@ export async function ubahKuis(id, data) {
          kelas_sasaran = COALESCE(?, kelas_sasaran),
          status = COALESCE(?, status)
      WHERE id = ?`,
-    [judul, mapel, bab, kelas_sasaran, status, id]
+    [judul ?? null, mapel ?? null, bab ?? null, kelas_sasaran ?? null, status ?? null, id]
   );
   return ambilKuisById(id);
 }
